@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tool Quota Calendar - Asdale Dynamics</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #0f172a;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+
+        .logo {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+        }
+
+        .tool-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .tool-item {
+            background: var(--light);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tool-info {
+            flex: 1;
+        }
+
+        .tool-name {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .tool-schedule {
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .calendar-header {
+            text-align: center;
+            font-weight: 600;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .calendar-day {
+            background: var(--light);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            min-height: 150px;
+            padding: 10px;
+        }
+
+        .calendar-day h3 {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .calendar-event {
+            background: var(--primary);
+            color: white;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .calendar-event.resets {
+            background: var(--success);
+        }
+
+        .calendar-event.warning {
+            background: var(--warning);
+            color: var(--dark);
+        }
+
+        .calendar-event.danger {
+            background: var(--danger);
+        }
+
+        .quota-info {
+            background: var(--light);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        .print-btn {
+            background: var(--success);
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .print-btn:hover {
+            background: #059669;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--secondary);
+            padding: 40px;
+        }
+
+        .empty-state p {
+            margin-top: 10px;
+        }
+
+        .resets-indicator {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            color: #166534;
+            font-size: 0.9rem;
+        }
+
+        .no-resets {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Tool Quota Calendar</h1>
+            <p>Plan your big AI tasks around quota resets - by <span class="logo">Asdale Dynamics, LLC</span></p>
+        </header>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2>Add AI Tool</h2>
+                <div class="form-group">
+                    <label for="toolName">Tool Name</label>
+                    <input type="text" id="toolName" placeholder="e.g., ChatGPT, Midjourney, Claude">
+                </div>
+                <div class="form-group">
+                    <label for="toolSchedule">Reset Schedule</label>
+                    <select id="toolSchedule">
+                        <option value="daily">Daily (resets at midnight)</option>
+                        <option value="5-hour">Every 5 hours</option>
+                        <option value="monthly">Monthly (1st of month)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="resetTime">Reset Time (UTC)</label>
+                    <input type="time" id="resetTime" value="00:00">
+                </div>
+                <button onclick="addTool()">Add Tool</button>
+
+                <h2>My Tools</h2>
+                <ul id="toolList" class="tool-list">
+                    <li class="empty-state">
+                        <p>No tools added yet. Add your first AI tool above!</p>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="panel">
+                <h2>Weekly Plan</h2>
+                <div id="calendar" class="calendar-grid">
+                    <div class="calendar-header">Monday</div>
+                    <div class="calendar-header">Tuesday</div>
+                    <div class="calendar-header">Wednesday</div>
+                    <div class="calendar-header">Thursday</div>
+                    <div class="calendar-header">Friday</div>
+                    <div class="calendar-header">Saturday</div>
+                    <div class="calendar-header">Sunday</div>
+                </div>
+                <div class="resets-indicator" id="resetsInfo">
+                    <p class="no-resets">No tools added - no resets scheduled this week</p>
+                </div>
+                <button class="print-btn" onclick="window.print()">Print Weekly Plan</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>Created by <span class="logo">Asdale Dynamics, LLC</span> • Local-first • No data leaves your browser</p>
+        </footer>
+    </div>
+
+    <script>
+        let tools = [];
+
+        // Load from localStorage
+        function loadTools() {
+            const saved = localStorage.getItem('quotaCalendarTools');
+            if (saved) {
+                tools = JSON.parse(saved);
+                renderToolList();
+                renderCalendar();
+            }
+        }
+
+        // Save to localStorage
+        function saveTools() {
+            localStorage.setItem('quotaCalendarTools', JSON.stringify(tools));
+        }
+
+        // Add a new tool
+        function addTool() {
+            const nameInput = document.getElementById('toolName');
+            const scheduleInput = document.getElementById('toolSchedule');
+            const timeInput = document.getElementById('resetTime');
+
+            const name = nameInput.value.trim();
+            const schedule = scheduleInput.value;
+            const resetTime = timeInput.value;
+
+            if (!name) {
+                alert('Please enter a tool name');
+                return;
+            }
+
+            const tool = {
+                id: Date.now(),
+                name,
+                schedule,
+                resetTime
+            };
+
+            tools.push(tool);
+            saveTools();
+            renderToolList();
+            renderCalendar();
+
+            // Clear form
+            nameInput.value = '';
+            scheduleInput.value = 'daily';
+            timeInput.value = '00:00';
+        }
+
+        // Delete a tool
+        function deleteTool(id) {
+            tools = tools.filter(tool => tool.id !== id);
+            saveTools();
+            renderToolList();
+            renderCalendar();
+        }
+
+        // Render tool list
+        function renderToolList() {
+            const list = document.getElementById('toolList');
+            
+            if (tools.length === 0) {
+                list.innerHTML = '<li class="empty-state"><p>No tools added yet. Add your first AI tool above!</p></li>';
+                return;
+            }
+
+            list.innerHTML = tools.map(tool => `
+                <li class="tool-item">
+                    <div class="tool-info">
+                        <div class="tool-name">${tool.name}</div>
+                        <div class="tool-schedule">
+                            ${getScheduleLabel(tool.schedule)} • Resets: ${tool.resetTime} UTC
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTool(${tool.id})">Remove</button>
+                </li>
+            `).join('');
+        }
+
+        // Get schedule label
+        function getScheduleLabel(schedule) {
+            const labels = {
+                'daily': 'Daily',
+                '5-hour': 'Every 5 hours',
+                'monthly': 'Monthly'
+            };
+            return labels[schedule] || schedule;
+        }
+
+        // Calculate next reset time
+        function getNextReset(schedule, resetTime, referenceDate) {
+            const date = new Date(referenceDate);
+            const [hours, minutes] = resetTime.split(':').map(Number);
+            
+            let resetDate;
+            
+            if (schedule === 'daily') {
+                resetDate = new Date(date);
+                resetDate.setHours(hours, minutes, 0, 0);
+                
+                // If reset time has passed today, schedule for tomorrow
+                if (resetDate <= date) {
+                    resetDate.setDate(resetDate.getDate() + 1);
+                }
+            } else if (schedule === '5-hour') {
+                // Calculate 5-hour intervals from midnight
+                resetDate = new Date(date);
+                resetDate.setHours(0, 0, 0, 0);
+                
+                // Find next 5-hour interval
+                let nextInterval = Math.ceil(date.getHours() / 5) * 5;
+                
+                if (nextInterval >= 24) {
+                    // Next day
+                    resetDate.setDate(resetDate.getDate() + 1);
+                    resetDate.setHours(0, 0, 0, 0);
+                    nextInterval = 5;
+                } else {
+                    resetDate.setHours(nextInterval, 0, 0, 0);
+                }
+            } else if (schedule === 'monthly') {
+                // First day of next month
+                resetDate = new Date(date);
+                resetDate.setDate(1);
+                resetDate.setHours(hours, minutes, 0, 0);
+                resetDate.setMonth(resetDate.getMonth() + 1);
+            }
+            
+            return resetDate;
+        }
+
+        // Render calendar
+        function renderCalendar() {
+            const calendar = document.querySelector('.calendar-grid');
+            const resetsInfo = document.getElementById('resetsInfo');
+            
+            // Remove existing day cells (keep headers)
+            const headers = Array.from(calendar.querySelectorAll('.calendar-header'));
+            calendar.innerHTML = '';
+            headers.forEach(h => calendar.appendChild(h));
+
+            // Get current week
+            const today = new Date();
+            const dayOfWeek = today.getDay() || 7; // 1-7 (Mon-Sun)
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - dayOfWeek + 1);
+            
+            let weeklyResets = [];
+            let resetCount = 0;
+
+            // Generate calendar for 7 days
+            for (let i = 0; i < 7; i++) {
+                const dayDate = new Date(monday);
+                dayDate.setDate(monday.getDate() + i);
+                
+                const dayCell = document.createElement('div');
+                dayCell.className = 'calendar-day';
+                
+                const dayName = dayDate.toLocaleDateString('en-US', { weekday: 'short' });
+                const dayNum = dayDate.getDate();
+                const month = dayDate.toLocaleDateString('en-US', { month: 'short' });
+                
+                dayCell.innerHTML = `
+                    <h3>${dayName} ${month} ${dayNum}</h3>
+                `;
+
+                // Find resets for this day for each tool
+                const dayStart = new Date(dayDate);
+                dayStart.setHours(0, 0, 0, 0);
+                const dayEnd = new Date(dayDate);
+                dayEnd.setHours(23, 59, 59, 999);
+
+                let dayResets = [];
+                
+                tools.forEach(tool => {
+                    const nextReset = getNextReset(tool.schedule, tool.resetTime, dayDate);
+                    
+                    // Check if reset falls within this day
+                    if (nextReset >= dayStart && nextReset <= dayEnd) {
+                        dayResets.push({
+                            tool: tool.name,
+                            time: nextReset.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+                            isResets: true
+                        });
+                        weeklyResets.push(`${tool.name} (${nextReset.toLocaleDateString('en-US', { weekday: 'short' })})`);
+                        resetCount++;
+                    }
+                });
+
+                // Also check for resets that happened earlier in the week
+                if (dayResets.length === 0 && i < dayOfWeek - 1) {
+                    // Previous days of current week
+                    tools.forEach(tool => {
+                        const reset = getNextReset(tool.schedule, tool.resetTime, dayDate);
+                        if (reset < dayStart && reset >= monday) {
+                            dayResets.push({
+                                tool: tool.name,
+                                time: reset.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+                                isResets: false
+                            });
+                            weeklyResets.push(`${tool.name} (${reset.toLocaleDateString('en-US', { weekday: 'short' })})`);
+                            resetCount++;
+                        }
+                    });
+                }
+
+                if (dayResets.length > 0) {
+                    dayResets.forEach(reset => {
+                        const resetType = reset.isResets ? 'resets' : (resetCount > 5 ? 'warning' : '');
+                        dayCell.innerHTML += `
+                            <div class="calendar-event ${resetType}">
+                                ${reset.tool} resets at ${reset.time}
+                            </div>
+                        `;
+                    });
+                }
+
+                calendar.appendChild(dayCell);
+            }
+
+            // Update resets info
+            if (tools.length === 0) {
+                resetsInfo.innerHTML = '<p class="no-resets">No tools added - no resets scheduled this week</p>';
+            } else if (resetCount === 0) {
+                resetsInfo.innerHTML = '<p class="no-resets">No resets scheduled this week - try adding more tools or adjusting schedules</p>';
+            } else {
+                resetsInfo.innerHTML = `<p><strong>Weekly resets (${resetCount}):</strong> ${weeklyResets.join(', ')}</p>`;
+            }
+        }
+
+        // Initialize
+        loadTools();
+    </script>
+</body>
+</html>
